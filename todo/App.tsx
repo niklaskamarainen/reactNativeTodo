@@ -1,71 +1,19 @@
 import { StatusBar } from 'expo-status-bar';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { StyleSheet, TextInput, View, FlatList, Button, Text } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Row from './components/Row'
-import { Todo } from './types/Todo';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useTodos } from './hooks/useTodos'
 
 
 
 export default function App() {
   const [newTask, setNewTask] = useState<string>('')
-  const [todos, setTodos] = useState<Todo[]>([])
-  const [savedMessage, setSavedMessage] = useState('')
+  const { todos, addTodo, deleteTodo, toggleTodo } = useTodos()
 
-  useEffect(() => {
-    loadTodos()
-  }, [])
-  
-  const loadTodos = async() => {
-    try {
-      const json = await AsyncStorage.getItem('todos')
-      if(json){
-        setTodos(JSON.parse(json))
-      }
-    } catch (error) {
-      console.log('Loading failed', error)
-    }
-  }
-
-  const saveTodos = async() => {
-    try {
-      await AsyncStorage.setItem('todos', JSON.stringify(todos))
-      setSavedMessage('Saved')
-
-      setTimeout(() => {
-        setSavedMessage('')
-      }, 2000)
-    } catch (error) {
-      console.log('Saving failed', error)
-    }
-  }
-
-  const addTodo = async() => {
-    if(!newTask.trim()) return
-
-    const newTodo: Todo = {
-      id: todos.length + 1,
-      text: newTask,
-      complete: false
-    }
-
-    const updatedTodos = [...todos, newTodo]
-    setTodos(updatedTodos)
+  const handleAdd = () => {
+    addTodo(newTask)
     setNewTask('')
-  }
-
-  const deleteTodo = async(id: number) => {
-    const updatedTodos = todos.filter(t => t.id !== id)
-    setTodos(updatedTodos)
-  }
-
-  const toggleTodo = async(id: number) => {
-    const updatedTodos = todos.map(todo =>
-      todo.id === id ? {...todo, complete: !todo.complete} : todo
-    )
-
-    setTodos(updatedTodos)
   }
 
   return (
@@ -75,19 +23,15 @@ export default function App() {
           placeholder = "Add new task"
           value = {newTask}
           onChangeText = {setNewTask}
-          onSubmitEditing={addTodo}
+          onSubmitEditing={handleAdd}
         />
-        <Button title='Save' onPress={saveTodos}/>
+        <Button title='Add' onPress={handleAdd}/>
       </View>
-
-      {savedMessage !== '' && (
-        <Text>{savedMessage}</Text>
-      )}
 
       <FlatList
         data = {todos}
         keyExtractor = {(item) => item.id.toString()}
-        renderItem={({item}) => <Row item={item} deleteTodo={deleteTodo} toggleTodo={toggleTodo}/>}
+        renderItem={({item}) => (<Row item={item} deleteTodo={deleteTodo} toggleTodo={toggleTodo}/>)}
         style={styles.list}
       />
       <StatusBar style="auto" />

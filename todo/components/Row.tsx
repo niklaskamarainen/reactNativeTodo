@@ -1,10 +1,10 @@
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native'
-import React, { useState } from 'react'
+import React from 'react'
 import { Todo } from "../types/Todo";
 
 interface RowProps {
     item: Todo,
-    deleteTodo: (id: number) => Promise<void>,
+    deleteTodo: (id: number) => void,
     toggleTodo: (id: number) => void
 }
 
